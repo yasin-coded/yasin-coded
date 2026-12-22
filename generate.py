@@ -1,5 +1,5 @@
 """Draws the animated profile cards into assets/ and writes README.md."""
-import json, os, datetime as dt, urllib.request, io
+import json, os, datetime as dt, urllib.request, io, textwrap
 from html import escape
 from pathlib import Path
 
@@ -10,7 +10,18 @@ PLACE = "Mirpur, Dhaka, Bangladesh"
 # Repo names to show, in order. Leave empty for your 4 latest pushed repos.
 PROJECTS = []
 # Fill in your links. Empty ones are hidden. Gmail format: "mailto:you@gmail.com"
+WEBSITE = "https://yasinnn.vercel.app"
 SOCIALS = {"LinkedIn": "https://www.linkedin.com/in/yasin-bin-ahsan-sium/", "Gmail": "mailto:ybasiam360@gmail.com"}
+
+# Write your story between the triple quotes. Leave a blank line between paragraphs.
+# Leave it empty to hide the card.
+STORY = """
+Hi, I'm **Yasin Bin Ahsan (Sium)**, a Full-Stack Web Developer based in Dhaka, Bangladesh.
+
+I specialize in building web applications using **Python, Django, Django REST Framework, React, and PostgreSQL**. With a background in graphic design and STEM, I enjoy combining technical problem-solving with creative thinking to build functional, intuitive, and visually engaging digital experiences.
+
+I'm passionate about continuous learning, exploring emerging technologies, and turning ideas into reality through code.
+"""
 
 BG, LINE, TEXT, DIM = "#0b120c", "#1d2b1f", "#e6f4e6", "#8aa38d"
 G = ["#132317", "#0f4429", "#006d32", "#26a641", "#39d353"]
@@ -51,6 +62,8 @@ CSS = """text{font-family:ui-monospace,Consolas,monospace}
 @keyframes pop{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
 @keyframes glow{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.f{animation:fade .6s steps(6) both}
 .p{transform-box:fill-box;transform-origin:center;animation:pop .4s steps(4) both}
 .g{animation:glow 2.4s steps(6) infinite}
 .h{animation:hop 1.6s steps(4) infinite}"""
@@ -136,6 +149,16 @@ def header(user):
     b += t(228, 156, ROLE, 20, extra='font-weight="bold"') + t(228, 178, PLACE, 13, DIM) + t(228, 200, "@" + USER, 12, G[3])
     svg("header", 800, 212, b)
 
+def story():
+    lines = []
+    for para in STORY.strip().split("\n\n"):
+        lines += textwrap.wrap(" ".join(para.split()), 90) + [""]
+    lines.pop()
+    b = title("My Story", "cat story.txt")
+    for i, line in enumerate(lines):
+        b += t(24, 60 + i * 20, line, 13, extra=f'class="f" style="animation-delay:{i*.25:.2f}s"')
+    svg("story", 800, 60 + len(lines) * 20, b)
+
 def about(rows):
     b = title("About", "git log --graph") + t(24, 62, "$ git log --graph --oneline --decorate", 11, DIM)
     b += f'<rect x="33" y="82" width="2" height="60" fill="{G[2]}"/>'
@@ -211,6 +234,12 @@ def social(name):
     svg(f"social-{name.lower()}", 120, 38, b)
 
 # 4. BUILD ------------------------------------------------------------
+def website():
+    label = WEBSITE.split("//")[-1].strip("/")
+    w = 52 + len(label) * 8
+    svg("website", w, 38, sq(14, 14, 10, G[4], 0, "g") + t(34, 24, label + " ↗", 13))
+    return f'<a href="{WEBSITE}"><img src="assets/website.svg" width="{w}" alt="My website"></a>'
+
 def img(name, width, url=None):
     tag = f'<img src="assets/{name}.svg" width="{width}" alt="{name}">'
     return f'<a href="{url}">{tag}</a>' if url else tag
@@ -234,6 +263,8 @@ def build(user):
     languages(repos)
     contributions(cal, cur, best)
     stack()
+    if STORY.strip():
+        story()
     by_name = {r["name"].lower(): r for r in repos}
     picked = [by_name[n.lower()] for n in PROJECTS if n.lower() in by_name]
     cards = []
@@ -246,9 +277,9 @@ def build(user):
             social(name)
             links.append(img(f"social-{name.lower()}", "120", url))
 
-    parts = [img("header", "100%"), img("about", "100%"), img("stats", "49%") + "\n" + img("languages", "49%"),
+    parts = [img("header", "100%"), website(), img("story", "100%") if STORY.strip() else "", img("about", "100%"), img("stats", "49%") + "\n" + img("languages", "49%"),
              img("contributions", "100%"), "\n".join(cards), img("stack", "100%"), " ".join(links)]
-    (ROOT / "README.md").write_text("".join(f'<p align="center">\n{p}\n</p>\n\n' for p in parts), encoding="utf-8")
+    (ROOT / "README.md").write_text("".join(f'<p align="center">\n{p}\n</p>\n\n' for p in parts if p), encoding="utf-8")
 
 if __name__ == "__main__":
     build(fetch())
