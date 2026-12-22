@@ -3,6 +3,14 @@
 </p>
 
 <p align="center">
+<a href="https://yasinnn.vercel.app"><img src="assets/website.svg" width="196" alt="My website"></a>
+</p>
+
+<p align="center">
+<img src="assets/story.svg" width="100%" alt="story">
+</p>
+
+<p align="center">
 <img src="assets/about.svg" width="100%" alt="about">
 </p>
 
