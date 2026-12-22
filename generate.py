@@ -5,7 +5,7 @@ from pathlib import Path
 
 USER = "yasin-coded"
 NAME = "Yasin"
-ROLE = "Full Stack Web Dev"
+ROLE = "Full Stack Web Developer"
 PLACE = "Mirpur, Dhaka, Bangladesh"
 # Repo names to show, in order. Leave empty for your 4 latest pushed repos.
 PROJECTS = []
